@@ -24,16 +24,23 @@ public class MenuScreen extends Screen {
 			{"Themes", "Keybinds", "Configs", "HUD-Editor"}
 	};
 
-	private static final int ACCENT = 0xF26D4CF0;
-	private static final int GLASS = 0x8C0A0C1E;
-	private static final int CARD = 0x26FFFFFF;
-	private static final int LINE = 0x50FFFFFF;
+	// Farbthemen: Akzent, Schrift auf Akzent, Fläche, Karte, Rand, Nebentext
+	private static final String[] THEME_NAMES = {"Sakura", "Lila", "Frost"};
+	private static final int[][] THEMES = {
+			{0xFFFFB3D9, 0xFF2A0E1E, 0xC22A0E1E, 0x30E88BC0, 0x8CE88BC0, 0xFFF6DBEA},
+			{0xFF8B5CF6, 0xFFFFFFFF, 0xC2181030, 0x308B5CF6, 0x8C8B5CF6, 0xFFE4DCFA},
+			{0xFFF2F4FF, 0xFF0C0E14, 0xC20C0E14, 0x24FFFFFF, 0x60FFFFFF, 0xFFE2E6F5}
+	};
 	private static final int WHITE = 0xFFFFFFFF;
-	private static final int MUTED = 0xFFD7DAF0;
 
+	private static int theme = 0;
 	private static int tab = 0;
 	private static int selected = 0;
 	private static final Set<String> enabled = new HashSet<>();
+
+	private static int color(int slot) {
+		return THEMES[theme][slot];
+	}
 
 	public MenuScreen() {
 		super(Component.literal("Gundi Bypass"));
@@ -69,11 +76,11 @@ public class MenuScreen extends Screen {
 
 		// Kopfleiste mit Spielername
 		panel(g, 150, 10, 340, 30, 15);
-		g.drawString(font, "GUNDI BYPASS", 166, 21, WHITE);
+		g.drawString(font, "GUNDI BYPASS", 166, 21, color(0));
 		String name = minecraft.getUser().getName();
 		int chip = font.width(name) + 26;
 		int chipX = 482 - chip;
-		roundRect(g, chipX, 15, chip, 20, 10, CARD);
+		roundRect(g, chipX, 15, chip, 20, 10, color(3));
 		g.fill(chipX + 7, 20, chipX + 17, 30, 0xFF7DD3FC);
 		g.drawString(font, name, chipX + 21, 21, WHITE);
 
@@ -84,29 +91,33 @@ public class MenuScreen extends Screen {
 			int x = cardX(i);
 			int y = cardY(i);
 			boolean on = enabled.contains(key(i));
-			roundRect(g, x, y, 162, 86, 12, CARD);
-			outline(g, x, y, 162, 86, 12, i == selected ? 0xA0FFFFFF : LINE);
+			roundRect(g, x, y, 162, 86, 12, color(3));
+			outline(g, x, y, 162, 86, 12, i == selected ? color(0) : color(4));
 			g.drawString(font, MODULES[tab][i], x + 12, y + 64, WHITE);
+			if (isThemeCard(i)) {
+				g.drawString(font, THEME_NAMES[theme], x + 12, y + 14, color(0));
+				continue;
+			}
 			// Schalter
-			roundRect(g, x + 122, y + 10, 28, 16, 8, on ? ACCENT : 0x90080A1E);
-			roundRect(g, x + (on ? 136 : 124), y + 12, 12, 12, 6, WHITE);
+			roundRect(g, x + 122, y + 10, 28, 16, 8, on ? color(0) : (color(2) | 0xFF000000));
+			roundRect(g, x + (on ? 136 : 124), y + 12, 12, 12, 6, on ? color(1) : WHITE);
 		}
 
 		// Infofeld rechts
 		panel(g, 430, 50, 155, 250, 17);
 		g.drawString(font, MODULES[tab][selected], 446, 66, WHITE);
-		g.drawString(font, enabled.contains(key(selected)) ? "Eingeschaltet" : "Ausgeschaltet", 446, 82, MUTED);
-		g.drawString(font, "Nur Menü,", 446, 264, MUTED);
-		g.drawString(font, "ohne Funktion", 446, 276, MUTED);
+		g.drawString(font, isThemeCard(selected) ? THEME_NAMES[theme] : enabled.contains(key(selected)) ? "Eingeschaltet" : "Ausgeschaltet", 446, 82, color(5));
+		g.drawString(font, "Nur Menü,", 446, 264, color(5));
+		g.drawString(font, "ohne Funktion", 446, 276, color(5));
 
 		// Leiste unten
 		panel(g, 110, 312, 420, 36, 18);
 		for (int i = 0; i < TABS.length; i++) {
 			int x = 114 + i * 69;
 			if (i == tab) {
-				roundRect(g, x, 316, 67, 28, 14, ACCENT);
+				roundRect(g, x, 316, 67, 28, 14, color(0));
 			}
-			g.drawCenteredString(font, TABS[i], x + 34, 326, WHITE);
+			g.drawString(font, TABS[i], x + 34 - font.width(TABS[i]) / 2, 326, i == tab ? color(1) : WHITE, i != tab);
 		}
 
 		g.pose().popMatrix();
@@ -131,6 +142,10 @@ public class MenuScreen extends Screen {
 		for (int i = 0; i < MODULES[tab].length; i++) {
 			if (inside(x, y, cardX(i), cardY(i), 162, 86)) {
 				selected = i;
+				if (isThemeCard(i)) {
+					theme = (theme + 1) % THEMES.length;
+					return true;
+				}
 				if (inside(x, y, cardX(i) + 118, cardY(i) + 6, 36, 24) && !enabled.remove(key(i))) {
 					enabled.add(key(i));
 				}
@@ -147,6 +162,10 @@ public class MenuScreen extends Screen {
 			return true;
 		}
 		return super.keyPressed(event);
+	}
+
+	private static boolean isThemeCard(int i) {
+		return tab == 5 && i == 0;
 	}
 
 	private static int cardX(int i) {
@@ -166,8 +185,8 @@ public class MenuScreen extends Screen {
 	}
 
 	private static void panel(GuiGraphics g, int x, int y, int w, int h, int r) {
-		roundRect(g, x, y, w, h, r, GLASS);
-		outline(g, x, y, w, h, r, LINE);
+		roundRect(g, x, y, w, h, r, color(2));
+		outline(g, x, y, w, h, r, color(4));
 	}
 
 	private static int inset(int row, int r) {

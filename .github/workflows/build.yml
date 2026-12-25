@@ -27,7 +27,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir /tmp/out
-          cp build/libs/gundi-bypass-1.0.0.jar /tmp/out/
+          cp build/libs/gundi-bypass-*.jar /tmp/out/
           cd /tmp/out
           git init -q -b jar
           git add .
