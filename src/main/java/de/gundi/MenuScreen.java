@@ -211,19 +211,21 @@ public class MenuScreen extends Screen {
 		int top = py(y);
 		int width = px(x + w) - left;
 		int height = py(y + h) - top;
-		Smooth.glow(g, left, top, width, height, r * k, Math.round(7 * k), color(4));
-		Smooth.fill(g, left, top, width, height, r * k, color(1), color(2));
+		int radius = Math.round(r * k);
+		Smooth.glow(g, left, top, width, height, radius, Math.round(8 * k), (color(4) & 0xFFFFFF) | 0x60000000);
+		Smooth.fill(g, left, top, width, height, radius, color(2));
 		// Glanz an der Oberkante
-		Smooth.fill(g, left, top, width, Math.round(Math.min(h, 46) * k), r * k, 0x22FFFFFF, 0x00FFFFFF);
-		Smooth.outline(g, left, top, width, height, r * k, Math.max(1f, 0.8f * k), color(4), color(4) & 0x50FFFFFF);
+		int line = Math.max(1, Math.round(0.8f * k));
+		g.fill(left + radius, top + line, left + width - radius, top + line + 1, 0x40FFFFFF);
+		Smooth.outline(g, left, top, width, height, radius, Math.max(1, Math.round(0.8f * k)), color(4));
 	}
 
 	private void box(GuiGraphics g, float x, float y, float w, float h, float r, int color) {
-		Smooth.fill(g, px(x), py(y), px(x + w) - px(x), py(y + h) - py(y), r * k, color, color);
+		Smooth.fill(g, px(x), py(y), px(x + w) - px(x), py(y + h) - py(y), r * k, color);
 	}
 
 	private void border(GuiGraphics g, float x, float y, float w, float h, float r, int color) {
-		Smooth.outline(g, px(x), py(y), px(x + w) - px(x), py(y + h) - py(y), r * k, Math.max(1f, 0.6f * k), color, color);
+		Smooth.outline(g, px(x), py(y), px(x + w) - px(x), py(y + h) - py(y), r * k, Math.max(1, Math.round(0.6f * k)), color);
 	}
 
 	private float textWidth(String value) {
