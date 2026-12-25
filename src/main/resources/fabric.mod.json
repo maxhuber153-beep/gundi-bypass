@@ -1,0 +1,15 @@
+{
+	"schemaVersion": 1,
+	"id": "gundi",
+	"version": "${version}",
+	"name": "Gundi Bypass",
+	"description": "Nur das Menü, ohne Funktionen im Spiel.",
+	"environment": "client",
+	"entrypoints": { "client": ["de.gundi.GundiClient"] },
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
