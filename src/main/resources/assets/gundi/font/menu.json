@@ -1,5 +1,5 @@
 {
 	"providers": [
-		{ "type": "ttf", "file": "gundi:inter.ttf", "size": 11.0, "oversample": 6.0, "shift": [0.0, 0.5] }
+		{ "type": "ttf", "file": "gundi:outfit.ttf", "size": 11.0, "oversample": 6.0, "shift": [0.0, 0.5] }
 	]
 }
