@@ -2,6 +2,7 @@ package de.gundi;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -72,6 +73,24 @@ final class Smooth {
 			g.blit(RenderPipelines.GUI_TEXTURED, id, left, y + r, 0, c - 1, size, innerH, size, 1, tex, tex, color);
 			g.blit(RenderPipelines.GUI_TEXTURED, id, x + w, y + r, tex - size, c - 1, size, innerH, size, 1, tex, tex, color);
 		}
+	}
+
+	/** Strich-Symbol auf einem 24er-Raster, einmal pro Größe erzeugt. */
+	static void icon(GuiGraphics g, Icon icon, int x, int y, int size, int color) {
+		Identifier id = CACHE.computeIfAbsent("icon_" + icon.name().toLowerCase(Locale.ROOT) + "_" + size, name -> {
+			NativeImage image = new NativeImage(size, size, false);
+			double unit = size / 24.0;
+			double half = Math.max(0.6, 0.95 * unit);
+			for (int py = 0; py < size; py++) {
+				for (int px = 0; px < size; px++) {
+					double ux = (px + 0.5) / unit;
+					double uy = (py + 0.5) / unit;
+					image.setPixel(px, py, white(coverage(half - icon.distance(ux, uy) * unit)));
+				}
+			}
+			return register(name, image);
+		});
+		g.blit(RenderPipelines.GUI_TEXTURED, id, x, y, 0, 0, size, size, size, size, color);
 	}
 
 	private static int clamp(float radius, int w, int h) {
