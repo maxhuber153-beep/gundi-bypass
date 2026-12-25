@@ -1,5 +1,11 @@
 name: build
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -16,3 +22,14 @@ jobs:
         with:
           name: Gundi-Bypass-jar
           path: build/libs/
+      - name: fertige jar in den Zweig "jar" legen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir /tmp/out
+          cp build/libs/gundi-bypass-1.0.0.jar /tmp/out/
+          cd /tmp/out
+          git init -q -b jar
+          git add .
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Gebaute jar"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" jar
